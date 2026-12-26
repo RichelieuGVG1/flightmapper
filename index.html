@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>FlightMapper – карта полетов</title>
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<!-- Иконка на вкладке браузера; ?v= – чтобы Safari не показывал старую из кэша -->
+<link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32 48x48 64x64">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=3">
+<link rel="apple-touch-icon" href="icon.png?v=3">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="logo"><img class="appicon" src="icon.svg?v=3" alt="">FlightMapper <small>Карта</small></div>
+  <div class="sp"></div>
+  <button class="btn link" onclick="changeToken()">API ключ карты</button>
+  <a class="btn blue" href="editor.html">Редактор</a>
+</header>
+<div class="main">
+  <aside id="side">
+    <h3>Годы</h3>
+    <div class="years" id="years"></div>
+    <h3 id="stTitle">Статистика</h3>
+    <div class="stats" id="stats"></div>
+    <h3>Проекция</h3>
+    <div class="years" id="proj">
+      <button data-p="mercator">Меркатор</button><button data-p="globe">Глобус</button>
+    </div>
+    <h3>Слои</h3>
+    <label class="chk"><input type="checkbox" id="showCountries"> Подсветка посещенных стран</label>
+    <label class="chk"><input type="checkbox" id="showFlights"> Рейсы и аэропорты</label>
+    <p style="margin-top:16px">Наведите на маршрут или аэропорт, чтобы увидеть сведения.</p>
+  </aside>
+  <div id="map"></div>
+</div>
+<script src="vendor/maplibre-gl.js"></script>
+<script src="vendor/deck.min.js"></script>
+<script src="common.js"></script>
+<script>
+let yearSel = 'all', fmap;
+const $ = s => document.querySelector(s);
+function refresh() {
+  const fl = FM.D.flights.filter(f => inYear(f, yearSel));
+  renderYears($('#years'), yearSel, y => { yearSel = y; refresh(); });
+  renderStats($('#stats'), fl, yearSel, true);
+  $('#showCountries').checked = FM.UI.showCountries; $('#showFlights').checked = FM.UI.showFlights;
+  document.querySelectorAll('#proj button').forEach(b => b.classList.toggle('on', b.dataset.p === FM.UI.proj));
+  step('карта', () => fmap?.render(fl));
+}
+$('#proj').onclick = e => { const p = e.target.dataset.p; if (p) { fmap?.setProjection(p); refresh(); } };
+['showCountries', 'showFlights'].forEach(k => $('#' + k).onchange = e => { FM.UI[k] = e.target.checked; saveUI(); refresh(); });
+fmLoad().then(() => {
+  step('карта', () => { fmap = FlightMap('map'); });
+  step('панели', () => sideResizer($('#side'), () => fmap?.map.resize()));
+  step('данные', refresh);
+}).catch(e => showErr('загрузка', e));
+</script>
+</body>
+</html>

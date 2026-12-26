@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>FlightMapper – редактор</title>
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<!-- Иконка на вкладке браузера; ?v= – чтобы Safari не показывал старую из кэша -->
+<link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32 48x48 64x64">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=3">
+<link rel="apple-touch-icon" href="icon.png?v=3">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="logo"><img class="appicon" src="icon.svg?v=3" alt="">FlightMapper <small>Редактор</small></div>
+  <div class="sp"></div>
+  <button class="btn link" onclick="changeToken()">API ключ карты</button>
+  <a class="btn link" href="index.html">Итоговая карта –></a>
+</header>
+<div class="bar">
+  <button class="btn link" id="hideSide">‹ Скрыть панель</button>
+  <div class="sp"></div>
+  <span class="err" id="errs"></span>
+  <span class="status" id="status">✓ Сохранено</span>
+  <button class="btn green" id="save">Сохранить</button>
+</div>
+<div class="main">
+  <aside id="side">
+    <h3>Годы</h3>
+    <div class="years" id="years"></div>
+    <h3 id="stTitle">Статистика</h3>
+    <div class="stats" id="stats"></div>
+
+    <div id="sideTable">
+      <h3>Ввод</h3>
+      <p>Введите код IATA, город или название аэропорта. Дата и авиакомпания – по желанию. Если даты нет, год можно указать отдельно.</p>
+      <p>Время полета считается приблизительно: по расстоянию и крейсерской скорости типа ВС для этой дальности, плюс 30 мин на взлет и посадку.</p>
+      <h3>CSV</h3>
+      <p>Колонки: date, from, to, airline, year</p>
+      <button class="btn blue" id="imp">Импорт CSV</button>
+      <button class="btn link" id="exp">Экспорт CSV</button>
+      <input type="file" id="file" accept=".csv,.txt" hidden>
+    </div>
+
+    <div id="sideMap">
+      <h3>Траектории</h3>
+      <p>Таблица и карта стоят рядом: границу между ними можно двигать мышкой. Схватите линию в любом месте и тяните: вершина дуги пойдет за курсором, чем дальше от прямой – тем выше. Двойной щелчок по линии вернет форму по умолчанию. Правая кнопка мыши – наклон и поворот карты.</p>
+      <h3>Проекция</h3>
+      <div class="years" id="proj"><button data-p="mercator">Меркатор</button><button data-p="globe">Глобус</button></div>
+      <div id="selBox" hidden>
+        <h3>Высота дуги <span id="selName" style="color:#8a8f98;font-weight:400"></span></h3>
+        <div class="rng"><input type="range" id="arcH" min="0" max="3" step="0.05"><span id="arcHV"></span></div>
+      </div>
+      <h3>Положение карты</h3>
+      <p>Итоговая карта откроется с текущим видом: <span id="center"></span></p>
+      <h3>Подложка</h3>
+      <div class="bases" id="bases">
+        <div data-b="light" style="background:#e9ecef"></div>
+        <div data-b="voyager" style="background:#d8e6ef"></div>
+        <div data-b="dark" style="background:#2b2d31"></div>
+      </div>
+      <h3>Толщина линий</h3>
+      <div class="rng"><input type="range" id="thick" min="0.3" max="3" step="0.1"><span id="thickV"></span></div>
+      <h3>Размер кругов аэропортов</h3>
+      <div class="rng"><input type="range" id="radius" min="0" max="8" step="0.5"><span id="radiusV"></span></div>
+      <label class="chk"><input type="checkbox" id="apScale"> Размер зависит от числа рейсов</label>
+      <h3>Цвет аэропортов</h3>
+      <div class="rng"><input type="color" id="apColor"><span></span></div>
+      <h3>Прозрачность</h3>
+      <div class="rng"><input type="range" id="apAlpha" min="0.05" max="1" step="0.05"><span id="apAlphaV"></span></div>
+      <h3>Подсветка стран</h3>
+      <label class="chk"><input type="checkbox" id="showCountries"> Подсветка посещенных стран</label>
+      <h3>Цвет подсветки</h3>
+      <div class="rng"><input type="color" id="cColor"><span></span></div>
+      <h3>Прозрачность подсветки</h3>
+      <div class="rng"><input type="range" id="cAlpha" min="0.05" max="1" step="0.05"><span id="cAlphaV"></span></div>
+      <h3>Язык интерфейса</h3>
+      <select id="langSel" class="sel"><option value="en">English</option><option value="ru">Русский</option><option value="pl">Polski</option></select>
+    </div>
+  </aside>
+
+  <div class="view" id="vTable">
+    <div class="tools">
+      <input id="q" placeholder="Поиск: аэропорт, город, а/к, год" autocomplete="off">
+      <select id="sort"><option value="manual">Свой порядок</option><option value="asc">Дата ↑</option><option value="desc">Дата ↓</option></select>
+    </div>
+    <div class="tablewrap">
+      <table class="fl" id="tbl">
+        <thead><tr id="th"></tr></thead>
+        <tbody id="tb"></tbody>
+      </table>
+    </div>
+    <div class="foot"><button class="btn blue" id="add">Новая строка ＋</button><span id="cnt"></span></div>
+  </div>
+  <div class="view" id="vMap"><div id="map"></div></div>
+</div>
+<div id="ac"></div>
+<div id="pal"></div>
+
+<script src="vendor/maplibre-gl.js"></script>
+<script src="vendor/deck.min.js"></script>
+<script src="common.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+let yearSel = 'all', dirty = false, fmap = null, selF = null;
+
+const shown = () => FM.D.flights.filter(f => inYear(f, yearSel));
+function markDirty() { dirty = true; $('#status').textContent = t('● Есть несохраненные изменения'); $('#status').className = 'status dirty'; }
+function side() {
+  renderYears($('#years'), yearSel, y => { yearSel = y; refresh(); }, addYear);
+  renderStats($('#stats'), shown(), yearSel);
+  const bad = FM.D.flights.filter(f => (f.from || f.to) && !valid(f)).length;
+  $('#errs').textContent = bad ? `${bad} ${plural(bad, 'ошибка', 'ошибки', 'ошибок')}` : '';
+}
+function refresh() { step('панель', side); step('таблица', renderTable); step('карта', () => fmap?.render(found())); }
+function addYear() {
+  const all = FM.D.flights.map(yearOf).concat(FM.D.years).filter(Boolean).map(Number);
+  const y = (prompt(t('Новый год'), all.length ? Math.max(...all) + 1 : new Date().getFullYear()) || '').trim();
+  if (!/^\d{4}$/.test(y)) return;
+  if (!FM.D.years.includes(y)) FM.D.years.push(y);
+  yearSel = y; markDirty(); refresh();
+}
+
+async function save() {
+  const r = await fetch('/api/data', { method: 'POST', body: JSON.stringify(FM.D, null, 1) });
+  if (!r.ok) return alert(t('Не удалось сохранить'));
+  dirty = false; $('#status').textContent = t('✓ Сохранено'); $('#status').className = 'status';
+}
+$('#save').onclick = save;
+addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); save(); } });
+addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+$('#hideSide').onclick = () => { $('#side').classList.toggle('hidden'); fmap?.map.resize(); };
+
+// ---- карта справа от таблицы
+function initMap() {
+  fmap = FlightMap('map', { editable: true,
+    onChange: markDirty,
+    onSelect: f => { selF = f; $('#selBox').hidden = !f; if (f) { const h = curve(f).h; $('#selName').textContent = `${f.from}-${f.to} ${f.date || yearOf(f) || ''}`; $('#arcH').value = h; $('#arcHV').textContent = h; } },
+    onMove: m => { const c = m.getCenter(); FM.D.view = { c: [+c.lat.toFixed(2), +c.lng.toFixed(2)], z: +m.getZoom().toFixed(2) };
+      $('#center').textContent = `(${FM.D.view.c.join(', ')}), zoom ${FM.D.view.z}`; markDirty(); },
+  });
+}
+$('#arcH').oninput = e => { if (!selF) return; fmap?.setHeight(selF, +e.target.value); $('#arcHV').textContent = e.target.value; markDirty(); };
+
+// ---- таблица со столбцами переменной ширины (ширина сразу пишется в ui.json)
+const COLS = [['grip', '', 30], ['date', 'ДАТА', 150], ['year', 'ГОД', 110], ['from', 'ВЫЛЕТ', 150], ['to', 'ПРИЛЕТ', 150],
+  ['airline', 'АВИАКОМПАНИЯ', 200], ['color', 'ЦВЕТ', 70], ['km', 'КМ', 90], ['time', 'ВРЕМЯ ≈', 100], ['del', '', 50]];
+const colW = k => FM.UI.cols[k] || COLS.find(c => c[0] === k)[2];
+function renderHead() {
+  $('#th').innerHTML = COLS.map(([k, l]) => `<th data-c="${k}" style="width:${colW(k)}px">${t(l)}<span class="cr"></span></th>`).join('');
+  $('#tbl').style.width = COLS.reduce((s, c) => s + colW(c[0]), 0) + 'px';
+}
+$('#th').addEventListener('mousedown', e => {
+  if (!e.target.classList.contains('cr')) return;
+  const th = e.target.parentElement, k = th.dataset.c, w0 = th.offsetWidth;
+  dragX(e, dx => { FM.UI.cols[k] = Math.max(40, w0 + dx); th.style.width = FM.UI.cols[k] + 'px';
+    $('#tbl').style.width = COLS.reduce((s, c) => s + colW(c[0]), 0) + 'px'; }, saveUI);
+});
+
+const sub = c => FM.AP[c] ? esc(`${FM.AP[c][2]} - ${FM.AP[c][1]}`) : (c ? t('не найден') : '');
+const kmCell = f => valid(f) ? fmtNum(distKm(f.from, f.to)) : '–';
+const timeCell = f => valid(f) ? fmtDur(flHours(f)) : '–';
+const apCell = (f, k) => `<input class="ap ${f[k] && !FM.AP[f[k]] ? 'bad' : ''}" data-k="${k}" value="${esc(f[k] || '')}" placeholder="–" autocomplete="off"><div class="sub" title="${sub(f[k])}">${sub(f[k])}</div>`;
+function renderTable() {
+  const rows = sorted(found());
+  const manual = (FM.UI.sort || 'manual') === 'manual';
+  $('#tb').innerHTML = rows.map(f => `<tr data-id="${f.id}">
+    <td class="grip ${manual ? '' : 'off'}" title="${t('Перетащите, чтобы изменить порядок')}">⋮⋮</td>
+    <td><input type="date" data-k="date" value="${esc(f.date || '')}"></td>
+    <td><input data-k="year" maxlength="4" value="${esc(f.year || '')}" placeholder="${esc(yearOf(f) || '–')}"></td>
+    <td>${apCell(f, 'from')}</td><td>${apCell(f, 'to')}</td>
+    <td><input data-k="airline" value="${esc(f.airline || '')}" placeholder="–"></td>
+    <td><button class="sw" style="background:${f.color || ROUTE_COLORS[0]}"></button></td>
+    <td class="km">${kmCell(f)}</td><td class="km tm">${timeCell(f)}</td><td><button class="del" title="${t('Удалить')}">×</button></td></tr>`).join('');
+  $('#cnt').textContent = `${t('Показано')} ${rows.length} ${t('из')} ${FM.D.flights.length}`;
+  // поиск идет только в выбранном году: если там пусто, а в других годах есть – подсказываем и даем переключиться
+  if ($('#q').value.trim() && yearSel !== 'all') {
+    const other = found('all').length - rows.length;
+    if (other > 0) $('#cnt').innerHTML += ` - <a href="#" id="allYears">${t('еще найдено в других годах')}: ${other}</a>`;
+    const a = $('#allYears'); if (a) a.onclick = ev => { ev.preventDefault(); yearSel = 'all'; refresh(); };
+  }
+}
+// Поиск: код IATA (или аэропорт, выбранный из подсказки) – только рейсы, где он вылет или прилет;
+// иначе каждое слово ищется в дате, годе, кодах, городах, названиях аэропортов, странах и а/к.
+function found(scope) {
+  const base = scope === 'all' ? FM.D.flights : shown();
+  const raw = $('#q').value.trim(), code = raw.toUpperCase();
+  if (FM.AP[code]) return base.filter(f => f.from === code || f.to === code);
+  const q = raw.toLowerCase().split(/\s+/).filter(Boolean);
+  const hay = f => [f.date, yearOf(f), f.from, f.to, f.airline, ...[f.from, f.to].flatMap(c => FM.AP[c] ? [FM.AP[c][1], FM.AP[c][2], FM.AP[c][3]] : [])].join(' ').toLowerCase();
+  return base.filter(f => q.every(w => hay(f).includes(w)));
+}
+// Сортировка по дате (без даты – по году, в конце); "свой порядок" – порядок в файле, меняется перетаскиванием
+const dateKey = f => f.date || (yearOf(f) ? yearOf(f) + '-99' : '');
+function sorted(rows) {
+  const s = FM.UI.sort || 'manual'; if (s === 'manual') return rows;
+  return [...rows].sort((a, b) => { const x = dateKey(a), y = dateKey(b); if (!x || !y) return !x - !y; return s === 'asc' ? x.localeCompare(y) : y.localeCompare(x); });
+}
+$('#sort').onchange = e => { FM.UI.sort = e.target.value; saveUI(); renderTable(); };
+let dragRow = null;
+$('#tb').addEventListener('mousedown', e => { const g = e.target.closest('.grip'); if (g && !g.classList.contains('off')) g.parentElement.draggable = true; });
+addEventListener('mouseup', () => { if (!dragRow) $('#tb').querySelectorAll('tr[draggable=true]').forEach(tr => tr.draggable = false); });
+$('#tb').addEventListener('dragstart', e => { dragRow = e.target.closest('tr'); dragRow.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; });
+$('#tb').addEventListener('dragover', e => {
+  if (!dragRow) return; e.preventDefault();
+  const tr = e.target.closest('tr'); if (!tr || tr === dragRow) return;
+  const r = tr.getBoundingClientRect();
+  if (e.clientY < r.top + r.height / 2) tr.before(dragRow); else tr.after(dragRow);
+});
+$('#tb').addEventListener('dragend', () => {
+  if (!dragRow) return;
+  dragRow.classList.remove('dragging'); dragRow.draggable = false; dragRow = null;
+  // новый порядок видимых строк переносим в общий список, остальные рейсы остаются на своих местах
+  const vis = [...$('#tb').children].map(tr => FM.D.flights.find(f => f.id === tr.dataset.id));
+  const set = new Set(vis); let i = 0;
+  FM.D.flights = FM.D.flights.map(f => (set.has(f) ? vis[i++] : f));
+  fmap?.render(shown()); save();
+});
+const flightOf = el => FM.D.flights.find(f => f.id === el.closest('tr').dataset.id);
+$('#tb').addEventListener('change', e => {
+  const k = e.target.dataset.k; if (!k) return;
+  const f = flightOf(e.target), tr = e.target.closest('tr');
+  f[k] = k === 'from' || k === 'to' ? e.target.value.trim().toUpperCase() : e.target.value.trim();
+  if (k === 'from' || k === 'to') { e.target.value = f[k]; e.target.classList.toggle('bad', !!f[k] && !FM.AP[f[k]]); e.target.nextElementSibling.innerHTML = sub(f[k]); }
+  if (k === 'date' || k === 'year') tr.querySelector('[data-k=year]').placeholder = yearOf(f) || '–';
+  tr.querySelector('.km').textContent = kmCell(f);
+  tr.querySelector('.tm').textContent = timeCell(f);
+  markDirty(); side();
+});
+$('#tb').addEventListener('click', e => {
+  if (!e.target.classList.contains('del')) return;
+  const f = flightOf(e.target);
+  FM.D.flights = FM.D.flights.filter(x => x !== f); markDirty(); refresh();
+});
+$('#add').onclick = () => {
+  const y = yearSel === 'all' || yearSel === 'none' ? '' : yearSel;
+  FM.D.flights.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), date: '', year: y, from: '', to: '', airline: '' });
+  $('#q').value = ''; markDirty(); refresh();
+  $('#tb [data-k=from]').focus();
+};
+$('#q').oninput = () => { renderTable(); fmap?.render(found()); };
+
+// ---- цвет маршрута (у каждого рейса свой): палитра, сохраняется сразу
+const pal = $('#pal'); let palF = null;
+pal.innerHTML = ROUTE_COLORS.map(c => `<button data-c="${c}" style="background:${c}"></button>`).join('');
+$('#tb').addEventListener('click', e => {
+  if (!e.target.classList.contains('sw')) return;
+  palF = flightOf(e.target); const r = e.target.getBoundingClientRect();
+  Object.assign(pal.style, { display: 'grid', left: Math.min(r.left, innerWidth - 150) + 'px', top: r.bottom + 4 + 'px' });
+  e.stopPropagation();
+});
+pal.addEventListener('click', e => {
+  const c = e.target.dataset.c; if (!c || !palF) return;
+  if (c === ROUTE_COLORS[0]) delete palF.color; else palF.color = c;
+  pal.style.display = 'none'; renderTable(); fmap?.render(shown()); save();
+});
+addEventListener('click', e => { if (!pal.contains(e.target)) pal.style.display = 'none'; });
+
+// ---- автодополнение аэропортов
+const ac = $('#ac'); let acIn = null, acRes = [], acI = 0;
+function acFind(q) {
+  q = q.trim().toUpperCase(); if (q.length < 2) return [];
+  const a = [], b = [], c = [];
+  for (const x of FM.APL) {
+    if (x[0] === q) a.push(x);
+    else if (x[2].toUpperCase().startsWith(q)) b.push(x);
+    else if (x[0].startsWith(q) || x[1].toUpperCase().includes(q)) c.push(x);
+    if (b.length + c.length > 40) break;
+  }
+  return [...a, ...b, ...c].slice(0, 6);
+}
+function acShow() {
+  if (!acRes.length) { ac.style.display = 'none'; return; }
+  const r = acIn.getBoundingClientRect();
+  Object.assign(ac.style, { display: 'block', left: r.left + 'px', top: r.bottom + 4 + 'px' });
+  ac.innerHTML = acRes.map((x, i) => `<div data-i="${i}" class="${i === acI ? 'on' : ''}">${esc(x[1])}<small>${x[0]} - ${esc(x[2])}, ${esc(x[3])}</small></div>`).join('');
+}
+function acPick(i) {
+  if (!acRes[i]) return;
+  acIn.value = acRes[i][0]; ac.style.display = 'none';
+  if (acIn === $('#q')) { renderTable(); fmap?.render(found()); return; }
+  acIn.dispatchEvent(new Event('change', { bubbles: true }));
+}
+$('#tb').addEventListener('input', e => { if (!e.target.classList.contains('ap')) return; acIn = e.target; acRes = acFind(acIn.value); acI = 0; acShow(); });
+$('#q').addEventListener('input', e => { acIn = e.target; acRes = /\s/.test(acIn.value.trim()) ? [] : acFind(acIn.value); acI = 0; acShow(); });
+$('#q').addEventListener('blur', () => setTimeout(() => ac.style.display = 'none', 150));
+const acKeys = e => {
+  if (ac.style.display !== 'block' || e.target !== acIn) return;
+  if (e.key === 'ArrowDown') { acI = Math.min(acI + 1, acRes.length - 1); acShow(); e.preventDefault(); }
+  else if (e.key === 'ArrowUp') { acI = Math.max(acI - 1, 0); acShow(); e.preventDefault(); }
+  else if (e.key === 'Enter' || e.key === 'Tab') { acPick(acI); if (e.key === 'Enter') e.preventDefault(); }
+  else if (e.key === 'Escape') ac.style.display = 'none';
+};
+$('#tb').addEventListener('keydown', acKeys); $('#q').addEventListener('keydown', acKeys);
+$('#tb').addEventListener('focusout', () => setTimeout(() => ac.style.display = 'none', 150));
+ac.addEventListener('mousedown', e => { const d = e.target.closest('[data-i]'); if (d) { e.preventDefault(); acPick(+d.dataset.i); } });
+
+// ---- CSV
+$('#exp').onclick = () => {
+  const csv = 'date,from,to,airline,year\n' + FM.D.flights.map(f => [f.date, f.from, f.to, f.airline, f.year]
+    .map(v => /[",;\n]/.test(v || '') ? `"${v.replace(/"/g, '""')}"` : (v || '')).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'flights.csv'; a.click();
+};
+$('#imp').onclick = () => $('#file').click();
+$('#file').onchange = async e => {
+  const lines = (await e.target.files[0].text()).split(/\r?\n/).filter(l => l.trim());
+  const sep = lines[0].includes(';') ? ';' : ',';
+  let cols = ['date', 'from', 'to', 'airline', 'year'];
+  const head = lines[0].toLowerCase().split(sep).map(s => s.trim());
+  if (head.includes('from')) { cols = head; lines.shift(); }
+  let n = 0;
+  for (const l of lines) {
+    const v = l.split(sep).map(s => s.trim().replace(/^"|"$/g, '')), o = {};
+    cols.forEach((c, i) => o[c] = v[i] || '');
+    if (!o.from && !o.to) continue;
+    FM.D.flights.push({ id: Date.now().toString(36) + n, date: o.date, year: o.year, from: o.from.toUpperCase(), to: o.to.toUpperCase(), airline: o.airline });
+    n++;
+  }
+  e.target.value = ''; markDirty(); refresh(); alert(`${t('Импортировано')}: ${n}`);
+};
+
+// ---- настройки карты
+function settingsUI() {
+  const S = FM.D.settings;
+  document.querySelectorAll('#proj button').forEach(b => b.classList.toggle('on', b.dataset.p === FM.UI.proj));
+  document.querySelectorAll('#bases div').forEach(d => d.classList.toggle('on', d.dataset.b === S.base));
+  $('#thick').value = S.thick; $('#thickV').textContent = S.thick;
+  $('#radius').value = S.radius; $('#radiusV').textContent = S.radius;
+  $('#apScale').checked = S.apScale; $('#apColor').value = S.apColor;
+  $('#apAlpha').value = S.apAlpha; $('#apAlphaV').textContent = Math.round(S.apAlpha * 100) + '%';
+  $('#showCountries').checked = FM.UI.showCountries; $('#cColor').value = S.cColor;
+  $('#cAlpha').value = S.cAlpha; $('#cAlphaV').textContent = Math.round(S.cAlpha * 100) + '%';
+}
+$('#proj').onclick = e => { const p = e.target.dataset.p; if (p) { fmap?.setProjection(p); settingsUI(); } };
+$('#bases').onclick = e => { const b = e.target.dataset.b; if (!b) return; FM.D.settings.base = b; fmap?.setBase(b); settingsUI(); markDirty(); };
+// настройки аэропортов сохраняются сразу
+let autoT; const autoSave = () => { clearTimeout(autoT); autoT = setTimeout(save, 600); };
+$('#apScale').onchange = e => { FM.D.settings.apScale = e.target.checked; settingsUI(); fmap?.render(shown()); autoSave(); };
+$('#apColor').oninput = e => { FM.D.settings.apColor = e.target.value; fmap?.render(shown()); autoSave(); };
+$('#apAlpha').oninput = e => { FM.D.settings.apAlpha = +e.target.value; settingsUI(); fmap?.render(shown()); autoSave(); };
+$('#langSel').onchange = e => setLang(e.target.value);
+$('#showCountries').onchange = e => { FM.UI.showCountries = e.target.checked; saveUI(); fmap?.render(found()); };
+$('#cColor').oninput = e => { FM.D.settings.cColor = e.target.value; fmap?.render(found()); autoSave(); };
+$('#cAlpha').oninput = e => { FM.D.settings.cAlpha = +e.target.value; settingsUI(); fmap?.render(found()); autoSave(); };
+['thick', 'radius'].forEach(k => $('#' + k).oninput = e => { FM.D.settings[k] = +e.target.value; settingsUI(); fmap?.render(shown()); markDirty(); });
+
+// Каждый шаг запуска отдельно: сбой одного (например, карты) не ломает таблицу и панели
+fmLoad().then(() => {
+  step('карта', initMap);
+  step('панели', () => { sideResizer($('#side'), () => fmap?.map.resize()); resizer($('#vTable'), 'tableW', 760, 300, 2000, () => fmap?.map.resize()); });
+  step('таблица', () => { $('#sort').value = FM.UI.sort || 'manual'; renderHead(); });
+  step('настройки', settingsUI);
+  step('данные', refresh);
+}).catch(e => showErr('загрузка', e));
+</script>
+</body>
+</html>

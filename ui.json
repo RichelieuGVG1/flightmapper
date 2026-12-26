@@ -1,0 +1,13 @@
+{
+ "key": "kaSXcNu4lot5qHOo8fhD",
+ "sideW": 302,
+ "proj": "mercator",
+ "cols": {
+  "date": 141,
+  "to": 103
+ },
+ "showCountries": false,
+ "showFlights": true,
+ "tableW": 482,
+ "lang": "ru"
+}

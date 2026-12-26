@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Bold geometric airplane, airport and flight icon">
+  <rect width="256" height="256" rx="42" fill="#F7F9FC"/>
+  <!-- Large translucent diagonal trapezoid in the background. -->
+  <path d="M-33 86 178 28 289 170 78 228Z" fill="#0755A3" opacity=".14"/>
+  <!-- Terminal mass: broad low shape grouped into the aircraft. -->
+  <path d="M36 168 94 132l53 31v47H36Z" fill="#F28C28"/>
+  <path d="m61 151 33-20 53 32-32 19Z" fill="#F7AE54"/>
+  <path d="M54 171h17v24H54zm31-16h16v40H85zm31 17h16v23h-16z" fill="#F7F9FC"/>
+  <!-- Plane is a single legible profile with a long fuselage and swept wings. -->
+  <path d="M29 105 205 72c11-2 20 1 27 9-7 8-16 12-27 13l-58 5 31 41c3 5-1 10-7 8l-59-32-37 3-27 28c-4 4-10 1-9-5l7-29-24-5c-7-2-7-10 0-12Z" fill="#0755A3"/>
+  <!-- Broad orange wing overlays the body; small gold tail accent. -->
+  <path d="m105 101 34-40c4-5 10-3 10 3l-4 39 29 18-31 6 7 31c1 6-5 9-9 4l-36-40-29-6Z" fill="#F28C28"/>
+  <path d="m39 100 8-26 17 29Z" fill="#F2B632"/>
+  <!-- Runway is attached visually to the terminal cluster. -->
+  <path d="m121 208 97-18-10 17-81 17Z" fill="#0755A3"/>
+  <path d="m155 208 13-2-4 7-13 2zm27-5 12-2-4 7-12 2z" fill="#F7F9FC"/>
+</svg>

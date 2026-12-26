@@ -1,0 +1,13 @@
+# personal data and settings (never commit these)
+data.json
+data.backup.json
+ui.json
+
+# downloaded on first run
+airports.json
+countries-level0.csv
+
+# temporary files
+*.tmp
+__pycache__/
+.DS_Store
