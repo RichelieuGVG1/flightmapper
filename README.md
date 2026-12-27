@@ -17,7 +17,7 @@ The editor is where the data lives. It has the flight table on the left and a 3D
 
 Statistics are shown per year or for all years: number of flights, total kilometers, estimated time in the air, airports, airlines and countries. Home airports and the home country are not counted (see below).
 
-The interface is in English by default. Russian and Polish are also included, and you can switch at the bottom of the editor's left panel.
+The interface is in English by default. Russian and Polish are also included; switch with the language buttons in the top bar.
 
 ## How the numbers are calculated
 

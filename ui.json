@@ -1,4 +1,5 @@
 {
+ "lang": "ru",
  "key": "kaSXcNu4lot5qHOo8fhD",
  "sideW": 302,
  "proj": "mercator",
@@ -8,6 +9,5 @@
  },
  "showCountries": false,
  "showFlights": true,
- "tableW": 482,
- "lang": "ru"
+ "tableW": 482
 }

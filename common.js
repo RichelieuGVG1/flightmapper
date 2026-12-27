@@ -32,6 +32,13 @@ const PL = {
   'ДАТА': 'DATA', 'ГОД': 'ROK', 'ВЫЛЕТ': 'WYLOT', 'ПРИЛЕТ': 'PRZYLOT', 'АВИАКОМПАНИЯ': 'LINIA LOTNICZA', 'ЦВЕТ': 'KOLOR',
   'Цвет аэропортов': 'Kolor lotnisk', 'стран': 'krajów', 'еще найдено в других годах': 'znaleziono też w innych latach', 'Слои': 'Warstwy', 'Подсветка посещенных стран': 'Podświetlenie odwiedzonych krajów', 'Рейсы и аэропорты': 'Loty i lotniska', 'Подсветка стран': 'Podświetlenie krajów', 'Прозрачность подсветки': 'Przezroczystość podświetlenia', 'Цвет подсветки': 'Kolor podświetlenia', 'Прозрачность': 'Przezroczystość', 'Размер зависит от числа рейсов': 'Rozmiar zależy od liczby lotów', 'Свой порядок': 'Własna kolejność', 'Дата ↑': 'Data ↑', 'Дата ↓': 'Data ↓', 'Перетащите, чтобы изменить порядок': 'Przeciągnij, aby zmienić kolejność', 'Поиск: аэропорт, город, а/к, год': 'Szukaj: lotnisko, miasto, linia, rok', 'КМ': 'KM', 'ВРЕМЯ ≈': 'CZAS ≈', 'Показано': 'Pokazano', 'из': 'z', 'Импортировано': 'Zaimportowano',
   "Язык интерфейса": "Język interfejsu",
+  "Траектории рейсов": "Trasy lotów",
+  "Кружки аэропортов": "Kółka lotnisk",
+  "Размер": "Rozmiar",
+  "Цвет": "Kolor",
+  "Показывать подсветку": "Pokazuj podświetlenie",
+  "Таблица и карта стоят рядом: границу между ними можно двигать мышкой. Правая кнопка мыши – наклон и поворот карты.": "Tabela i mapa są obok siebie: granicę między nimi można przesuwać myszą. Prawy przycisk myszy: pochylenie i obrót mapy.",
+  "Схватите линию в любом месте и тяните: вершина дуги пойдет за курсором, чем дальше от прямой – тем выше. Двойной щелчок по линии вернет форму по умолчанию.": "Chwyć linię w dowolnym miejscu i ciągnij: wierzchołek łuku podąży za kursorem, im dalej od prostej, tym wyżej. Podwójne kliknięcie linii przywraca domyślny kształt.",
   "Ошибка": "Błąd",
   "карта": "mapa",
   "панели": "panele",
@@ -42,7 +49,7 @@ const PL = {
   "загрузка": "ładowanie",
   "Щелкните, чтобы скрыть": "Kliknij, aby ukryć",
 };
-const APP_VERSION = 'v17 - 26.12.2026';
+const APP_VERSION = 'v18 - 27.12.2026';
 const EN = {
   "FlightMapper – карта полетов": "FlightMapper – flight map",
   "FlightMapper – редактор": "FlightMapper – editor",
@@ -88,6 +95,13 @@ const EN = {
   "Дата ↓": "Date ↓",
   "Новая строка ＋": "New row ＋",
   "Язык интерфейса": "Interface language",
+  "Траектории рейсов": "Flight routes",
+  "Кружки аэропортов": "Airport circles",
+  "Размер": "Size",
+  "Цвет": "Color",
+  "Показывать подсветку": "Show highlight",
+  "Таблица и карта стоят рядом: границу между ними можно двигать мышкой. Правая кнопка мыши – наклон и поворот карты.": "The table and the map sit side by side; drag the border between them to resize. Right mouse button tilts and rotates the map.",
+  "Схватите линию в любом месте и тяните: вершина дуги пойдет за курсором, чем дальше от прямой – тем выше. Двойной щелчок по линии вернет форму по умолчанию.": "Grab a route anywhere and drag it: the top of the arc follows the cursor and rises higher the further you pull. Double-click a route to reset its shape.",
   "API ключ MapTiler для карты\nБесплатно: cloud.maptiler.com –> Account –> API keys": "MapTiler API key for the map\nFree: cloud.maptiler.com –> Account –> API keys",
   "региональный (ATR, CRJ, E-Jet)": "regional (ATR, CRJ, E-Jet)",
   "среднемагистральный (A320, B737)": "medium-haul (A320, B737)",
@@ -172,7 +186,13 @@ function translateDom() {
   for (let n; (n = w.nextNode());) { const k = n.nodeValue.trim(); if (k && PL[k] != null) n.nodeValue = n.nodeValue.replace(k, t(k)); }
   document.querySelectorAll('[placeholder],[title]').forEach(el => ['placeholder', 'title'].forEach(a => { const v = el.getAttribute(a); if (v) el.setAttribute(a, t(v)); }));
   const lg = document.querySelector('.logo small'); if (lg && !lg.dataset.v) { lg.dataset.v = 1; lg.textContent += ' - ' + APP_VERSION; }
-  const ls = document.getElementById('langSel'); if (ls) ls.value = lang();
+  // переключатель языка в шапке: флаг и двухбуквенный код
+  const lb = document.getElementById('langs');
+  if (lb) {
+    lb.innerHTML = [['en', '🇬🇧', 'EN', 'English'], ['ru', '🇷🇺', 'RU', 'Русский'], ['pl', '🇵🇱', 'PL', 'Polski']]
+      .map(([k, f, code, name]) => `<button data-l="${k}" title="${name}" class="${k === lang() ? 'on' : ''}">${f} ${code}</button>`).join('');
+    lb.onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.l !== lang()) setLang(b.dataset.l); };
+  }
 }
 async function setLang(l) { FM.UI.lang = l; await saveUINow(); location.reload(); }
 

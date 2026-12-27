@@ -87,4 +87,8 @@ table.fl{table-layout:fixed;border-collapse:collapse}
 input[type=color]{width:60px;height:32px;border:1px solid #d0d5dd;border-radius:4px;padding:2px;background:#fff;cursor:pointer}
 #errbar{position:fixed;top:0;left:0;right:0;z-index:5000;background:#e03131;color:#fff;padding:8px 16px;font-size:14px;cursor:pointer}
 .logo .appicon{width:30px;height:30px;display:block}
-.sel{background:#f3f4f6;border:0;border-radius:4px;padding:9px 10px;font:inherit;cursor:pointer;min-width:160px}
+aside h2.grp{margin:30px 0 2px;padding-top:16px;border-top:1px solid #e6e8eb;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#4263eb}
+.langs{display:flex;gap:4px}
+.langs button{border:1px solid transparent;background:none;border-radius:6px;padding:5px 8px;font:inherit;font-size:14px;color:#8a8f98;cursor:pointer;white-space:nowrap}
+.langs button:hover{color:#3b5bdb;background:#f3f4f6}
+.langs button.on{border-color:#4263eb;background:#edf2ff;color:#364fc7}

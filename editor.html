@@ -15,6 +15,7 @@
 <header>
   <div class="logo"><img class="appicon" src="icon.svg?v=3" alt="">FlightMapper <small>Редактор</small></div>
   <div class="sp"></div>
+  <div class="langs" id="langs"></div>
   <button class="btn link" onclick="changeToken()">API ключ карты</button>
   <a class="btn link" href="index.html">Итоговая карта –></a>
 </header>
@@ -44,14 +45,10 @@
     </div>
 
     <div id="sideMap">
-      <h3>Траектории</h3>
-      <p>Таблица и карта стоят рядом: границу между ними можно двигать мышкой. Схватите линию в любом месте и тяните: вершина дуги пойдет за курсором, чем дальше от прямой – тем выше. Двойной щелчок по линии вернет форму по умолчанию. Правая кнопка мыши – наклон и поворот карты.</p>
+      <h2 class="grp">Карта</h2>
+      <p>Таблица и карта стоят рядом: границу между ними можно двигать мышкой. Правая кнопка мыши – наклон и поворот карты.</p>
       <h3>Проекция</h3>
       <div class="years" id="proj"><button data-p="mercator">Меркатор</button><button data-p="globe">Глобус</button></div>
-      <div id="selBox" hidden>
-        <h3>Высота дуги <span id="selName" style="color:#8a8f98;font-weight:400"></span></h3>
-        <div class="rng"><input type="range" id="arcH" min="0" max="3" step="0.05"><span id="arcHV"></span></div>
-      </div>
       <h3>Положение карты</h3>
       <p>Итоговая карта откроется с текущим видом: <span id="center"></span></p>
       <h3>Подложка</h3>
@@ -60,23 +57,31 @@
         <div data-b="voyager" style="background:#d8e6ef"></div>
         <div data-b="dark" style="background:#2b2d31"></div>
       </div>
+
+      <h2 class="grp">Траектории рейсов</h2>
+      <p>Схватите линию в любом месте и тяните: вершина дуги пойдет за курсором, чем дальше от прямой – тем выше. Двойной щелчок по линии вернет форму по умолчанию.</p>
+      <div id="selBox" hidden>
+        <h3>Высота дуги <span id="selName" style="color:#8a8f98;font-weight:400"></span></h3>
+        <div class="rng"><input type="range" id="arcH" min="0" max="3" step="0.05"><span id="arcHV"></span></div>
+      </div>
       <h3>Толщина линий</h3>
       <div class="rng"><input type="range" id="thick" min="0.3" max="3" step="0.1"><span id="thickV"></span></div>
-      <h3>Размер кругов аэропортов</h3>
+
+      <h2 class="grp">Кружки аэропортов</h2>
+      <h3>Размер</h3>
       <div class="rng"><input type="range" id="radius" min="0" max="8" step="0.5"><span id="radiusV"></span></div>
       <label class="chk"><input type="checkbox" id="apScale"> Размер зависит от числа рейсов</label>
-      <h3>Цвет аэропортов</h3>
+      <h3>Цвет</h3>
       <div class="rng"><input type="color" id="apColor"><span></span></div>
       <h3>Прозрачность</h3>
       <div class="rng"><input type="range" id="apAlpha" min="0.05" max="1" step="0.05"><span id="apAlphaV"></span></div>
-      <h3>Подсветка стран</h3>
-      <label class="chk"><input type="checkbox" id="showCountries"> Подсветка посещенных стран</label>
-      <h3>Цвет подсветки</h3>
+
+      <h2 class="grp">Подсветка посещенных стран</h2>
+      <label class="chk"><input type="checkbox" id="showCountries"> Показывать подсветку</label>
+      <h3>Цвет</h3>
       <div class="rng"><input type="color" id="cColor"><span></span></div>
-      <h3>Прозрачность подсветки</h3>
+      <h3>Прозрачность</h3>
       <div class="rng"><input type="range" id="cAlpha" min="0.05" max="1" step="0.05"><span id="cAlphaV"></span></div>
-      <h3>Язык интерфейса</h3>
-      <select id="langSel" class="sel"><option value="en">English</option><option value="ru">Русский</option><option value="pl">Polski</option></select>
     </div>
   </aside>
 
@@ -340,7 +345,6 @@ let autoT; const autoSave = () => { clearTimeout(autoT); autoT = setTimeout(save
 $('#apScale').onchange = e => { FM.D.settings.apScale = e.target.checked; settingsUI(); fmap?.render(shown()); autoSave(); };
 $('#apColor').oninput = e => { FM.D.settings.apColor = e.target.value; fmap?.render(shown()); autoSave(); };
 $('#apAlpha').oninput = e => { FM.D.settings.apAlpha = +e.target.value; settingsUI(); fmap?.render(shown()); autoSave(); };
-$('#langSel').onchange = e => setLang(e.target.value);
 $('#showCountries').onchange = e => { FM.UI.showCountries = e.target.checked; saveUI(); fmap?.render(found()); };
 $('#cColor').oninput = e => { FM.D.settings.cColor = e.target.value; fmap?.render(found()); autoSave(); };
 $('#cAlpha').oninput = e => { FM.D.settings.cAlpha = +e.target.value; settingsUI(); fmap?.render(found()); autoSave(); };
