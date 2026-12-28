@@ -35,6 +35,7 @@ const PL = {
   "Траектории рейсов": "Trasy lotów",
   "Кружки аэропортов": "Kółka lotnisk",
   "Размер": "Rozmiar",
+  "дн": "d",
   "Цвет": "Kolor",
   "Показывать подсветку": "Pokazuj podświetlenie",
   "Таблица и карта стоят рядом: границу между ними можно двигать мышкой. Правая кнопка мыши – наклон и поворот карты.": "Tabela i mapa są obok siebie: granicę między nimi można przesuwać myszą. Prawy przycisk myszy: pochylenie i obrót mapy.",
@@ -49,7 +50,7 @@ const PL = {
   "загрузка": "ładowanie",
   "Щелкните, чтобы скрыть": "Kliknij, aby ukryć",
 };
-const APP_VERSION = 'v18 - 27.12.2026';
+const APP_VERSION = 'v19 - 28.12.2026';
 const EN = {
   "FlightMapper – карта полетов": "FlightMapper – flight map",
   "FlightMapper – редактор": "FlightMapper – editor",
@@ -98,6 +99,7 @@ const EN = {
   "Траектории рейсов": "Flight routes",
   "Кружки аэропортов": "Airport circles",
   "Размер": "Size",
+  "дн": "d",
   "Цвет": "Color",
   "Показывать подсветку": "Show highlight",
   "Таблица и карта стоят рядом: границу между ними можно двигать мышкой. Правая кнопка мыши – наклон и поворот карты.": "The table and the map sit side by side; drag the border between them to resize. Right mouse button tilts and rotates the map.",
@@ -294,6 +296,9 @@ function flightHours(km, dir = 0) { // dir: -1 на запад, +1 на вост
   return 0.5 + (km * 1.08) / (acClass(km)[1] * wind);
 }
 function flDir(f) { let d = FM.AP[f.to][5] - FM.AP[f.from][5]; if (d > 180) d -= 360; if (d < -180) d += 360; return Math.sign(d); }
+// Время для статистики: целые дни и часы, часы округляются по правилам арифметики (52,6 ч -> 53 ч -> 2 дн 5 ч)
+const fmtDaysHours = h => { const H = Math.round(h), d = Math.floor(H / 24), r = H % 24;
+  return d ? `${d} ${t('дн')} ${r} ${t('ч')}` : `${r} ${t('ч')}`; };
 const fmtDur = h => { const m = Math.round(h * 60); return `${Math.floor(m / 60)} ${t('ч')} ${m % 60} ${t('м')}`; };
 const flHours = f => (valid(f) ? flightHours(distKm(f.from, f.to), flDir(f)) : 0);
 
@@ -641,7 +646,7 @@ function renderStats(el, flights, sel, noCountries) {
   const hrs = ok.reduce((s, f) => s + flHours(f), 0);
   const aps = new Set(ok.flatMap(f => [f.from, f.to]).filter(c => !HOME_AIRPORTS.includes(c)));
   const al = new Set(ok.map(f => f.airline).filter(Boolean));
-  el.innerHTML = [[ok.length, 'полетов'], [fmtNum(km), 'км всего'], [fmtDur(hrs), 'в воздухе (≈)'], [aps.size, 'аэропортов'],
+  el.innerHTML = [[ok.length, 'полетов'], [fmtNum(km), 'км всего'], [fmtDaysHours(hrs), 'в воздухе (≈)'], [aps.size, 'аэропортов'],
     [al.size, 'авиакомпаний'], ...(noCountries ? [] : [[Math.max(0, visited(ok).count - HOME_COUNTRIES), 'стран']]), [(km / 40075).toFixed(1), 'вокруг Земли']]
     .map(([v, l]) => `<div class="stat"><b>${v}</b>${t(l)}</div>`).join('');
 }
