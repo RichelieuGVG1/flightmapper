@@ -1,22 +1,10 @@
 {
  "_описание": "Домашние аэропорты не считаются в числе аэропортов; homeCountries — сколько стран вычитать из числа посещенных",
-"homeCountries": ["RU"],
+"homeCountries": ["XX"],
  "airports": [
   {
-   "code": "SVO",
-   "city": "Москва"
-  },
-  {
-   "code": "VKO",
-   "city": "Москва"
-  },
-  {
-   "code": "DME",
-   "city": "Москва"
-  },
-  {
-   "code": "ZIA",
-   "city": "Москва"
+   "code": "XXX",
+   "city": "City"
   }
  ]
 }
