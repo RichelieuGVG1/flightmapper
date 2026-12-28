@@ -50,7 +50,7 @@ const PL = {
   "загрузка": "ładowanie",
   "Щелкните, чтобы скрыть": "Kliknij, aby ukryć",
 };
-const APP_VERSION = 'v19 - 28.12.2026';
+const APP_VERSION = 'v20 - 28.12.2026';
 const EN = {
   "FlightMapper – карта полетов": "FlightMapper – flight map",
   "FlightMapper – редактор": "FlightMapper – editor",
@@ -205,7 +205,7 @@ const FM = { AP: {}, APL: [], D: null, UI: null };
 const DEF_SETTINGS = { base: 'light', thick: 1, radius: 3, apColor: '#c8f5d2', apAlpha: 0.6, apScale: true, cColor: '#4dabf7', cAlpha: 0.3 };
 // Палитра цветов маршрутов в редакторе; первый – цвет по умолчанию (сине-фиолетовый по числу рейсов)
 // Домашние аэропорты и число домашних стран – в файле home_airports.json (загружается при запуске)
-let HOME_AIRPORTS = [], HOME_COUNTRIES = 1;
+let HOME_AIRPORTS = [], HOME_COUNTRIES = ['PL']; // коды ISO домашних стран: не подсвечиваются и не считаются
 const ROUTE_COLORS = ['#748ffc', '#7a2ff0', '#e03131', '#f76707', '#fab005', '#37b24d', '#12b886', '#1c7ed6', '#e64980', '#495057'];
 const hexArr = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const DEF_UI = { lang: 'en', key: '', sideW: 340, proj: 'globe', cols: {}, showCountries: true, showFlights: true };
@@ -218,7 +218,7 @@ async function fmLoad() {
     fetch('countries-level0.csv').then(r => (r.ok ? r.text() : '')).catch(() => ''),
     fetch('home_airports.json').then(r => (r.ok ? r.json() : {})).catch(() => ({}))]);
   HOME_AIRPORTS = (home.airports || []).map(x => String(x.code || x).toUpperCase());
-  if (Number.isFinite(home.homeCountries)) HOME_COUNTRIES = home.homeCountries;
+  if (Array.isArray(home.homeCountries)) HOME_COUNTRIES = home.homeCountries.map(s => String(s).toUpperCase());
   initCountries(cn);
   FM.APL = a;
   for (const x of a) FM.AP[x[0]] = x; // [iata, name, city, country, lat, lon]
@@ -393,6 +393,7 @@ function visited(flights) { // { isos, excluded – части тех же ст�
   const isos = new Set(), names = new Set(), keys = new Set(), cn = new Set();
   for (const f of flights) if (valid(f)) for (const c of [f.from, f.to]) {
     const r = countryOf(c), nm = FM.AP[c][3];
+    if (r && HOME_COUNTRIES.includes(r.iso)) continue; // домашняя страна: без подсветки и вне счетчика
     cn.add(nm); (C_ALIAS[normC(nm)] || []).forEach(a => cn.add(a));
     if (r) { isos.add(r.iso); names.add(r.iso + '|' + r.name); keys.add(r.iso); cn.add(r.name); } else keys.add('n' + nm);
   }
@@ -647,7 +648,7 @@ function renderStats(el, flights, sel, noCountries) {
   const aps = new Set(ok.flatMap(f => [f.from, f.to]).filter(c => !HOME_AIRPORTS.includes(c)));
   const al = new Set(ok.map(f => f.airline).filter(Boolean));
   el.innerHTML = [[ok.length, 'полетов'], [fmtNum(km), 'км всего'], [fmtDaysHours(hrs), 'в воздухе (≈)'], [aps.size, 'аэропортов'],
-    [al.size, 'авиакомпаний'], ...(noCountries ? [] : [[Math.max(0, visited(ok).count - HOME_COUNTRIES), 'стран']]), [(km / 40075).toFixed(1), 'вокруг Земли']]
+    [al.size, 'авиакомпаний'], ...(noCountries ? [] : [[visited(ok).count, 'стран']]), [(km / 40075).toFixed(2), 'вокруг Земли']]
     .map(([v, l]) => `<div class="stat"><b>${v}</b>${t(l)}</div>`).join('');
 }
 
