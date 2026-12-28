@@ -40,9 +40,15 @@
 <script src="vendor/deck.min.js"></script>
 <script src="common.js"></script>
 <script>
+// Страница работает только через server.py: открытая отдельно (из Finder или в превью) она не видит common.js
+if (typeof FM === 'undefined') {
+  document.body.innerHTML = '<p style="padding:40px;font:16px sans-serif">Open this page through the local server: run <b>python3 server.py</b> and go to <b>http://localhost:8000</b>.</p>';
+  throw new Error('common.js is not loaded: open the page through server.py');
+}
 let yearSel = 'all', fmap;
 const $ = s => document.querySelector(s);
 function refresh() {
+  FM.allYears = yearSel === 'all'; // в режиме «Все годы» домашняя страна тоже подсвечивается
   const fl = FM.D.flights.filter(f => inYear(f, yearSel));
   renderYears($('#years'), yearSel, y => { yearSel = y; refresh(); });
   renderStats($('#stats'), fl, yearSel, true);

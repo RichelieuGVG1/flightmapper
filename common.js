@@ -50,7 +50,7 @@ const PL = {
   "загрузка": "ładowanie",
   "Щелкните, чтобы скрыть": "Kliknij, aby ukryć",
 };
-const APP_VERSION = 'v20 - 28.12.2026';
+const APP_VERSION = 'v21 - 28.12.2026';
 const EN = {
   "FlightMapper – карта полетов": "FlightMapper – flight map",
   "FlightMapper – редактор": "FlightMapper – editor",
@@ -389,13 +389,14 @@ function countryOf(code) { // запись территории MapTiler { iso, 
   }
   return (FM.cc[code] = r);
 }
-function visited(flights) { // { isos, excluded – части тех же стран без рейсов, count – число стран }
+function visited(flights, withHome) { // withHome – подсвечивать и домашнюю страну (режим «Все годы») // { isos, excluded – части тех же стран без рейсов, count – число стран }
   const isos = new Set(), names = new Set(), keys = new Set(), cn = new Set();
   for (const f of flights) if (valid(f)) for (const c of [f.from, f.to]) {
     const r = countryOf(c), nm = FM.AP[c][3];
-    if (r && HOME_COUNTRIES.includes(r.iso)) continue; // домашняя страна: без подсветки и вне счетчика
+    const home = r && HOME_COUNTRIES.includes(r.iso); // домашняя страна никогда не входит в счетчик стран
+    if (home && !withHome) continue;                    // и подсвечивается только в режиме «Все годы»
     cn.add(nm); (C_ALIAS[normC(nm)] || []).forEach(a => cn.add(a));
-    if (r) { isos.add(r.iso); names.add(r.iso + '|' + r.name); keys.add(r.iso); cn.add(r.name); } else keys.add('n' + nm);
+    if (r) { isos.add(r.iso); names.add(r.iso + '|' + r.name); if (!home) keys.add(r.iso); cn.add(r.name); } else keys.add('n' + nm);
   }
   const excluded = FM.CT.filter(r => isos.has(r.iso) && !names.has(r.iso + '|' + r.name)).map(r => r.name);
   return { isos: [...isos], excluded, count: keys.size, names: [...cn] };
@@ -619,7 +620,7 @@ function FlightMap(el, opts = {}) {
   map.on('moveend', () => opts.onMove && opts.onMove(map));
   return {
     map,
-    render(fl) { G = geo(fl); cv = visited(fl); applyCountries(); if (sel && !G.list.includes(sel)) select(null); else layers(); },
+    render(fl) { G = geo(fl); cv = visited(fl, FM.allYears); applyCountries(); if (sel && !G.list.includes(sel)) select(null); else layers(); },
     setBase(b) { map.setStyle(styleUrl(b)); }, // слои стран и проекция восстановятся по style.load
     setProjection(p) { FM.UI.proj = p; saveUI(); whenReady(() => { map.setProjection({ type: p }); layers(); }); layers(); },
     setHeight(f, v) { const c = curve(f); f.curve = [c.mid[0], c.mid[1], v]; layers(); },

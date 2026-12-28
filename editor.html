@@ -107,6 +107,11 @@
 <script src="vendor/deck.min.js"></script>
 <script src="common.js"></script>
 <script>
+// Страница работает только через server.py: открытая отдельно (из Finder или в превью) она не видит common.js
+if (typeof FM === 'undefined') {
+  document.body.innerHTML = '<p style="padding:40px;font:16px sans-serif">Open this page through the local server: run <b>python3 server.py</b> and go to <b>http://localhost:8000</b>.</p>';
+  throw new Error('common.js is not loaded: open the page through server.py');
+}
 const $ = s => document.querySelector(s);
 let yearSel = 'all', dirty = false, fmap = null, selF = null;
 
@@ -118,7 +123,10 @@ function side() {
   const bad = FM.D.flights.filter(f => (f.from || f.to) && !valid(f)).length;
   $('#errs').textContent = bad ? `${bad} ${plural(bad, 'ошибка', 'ошибки', 'ошибок')}` : '';
 }
-function refresh() { step('панель', side); step('таблица', renderTable); step('карта', () => fmap?.render(found())); }
+function refresh() {
+  FM.allYears = yearSel === 'all'; // в режиме «Все годы» домашняя страна тоже подсвечивается
+  step('панель', side); step('таблица', renderTable); step('карта', () => fmap?.render(found()));
+}
 function addYear() {
   const all = FM.D.flights.map(yearOf).concat(FM.D.years).filter(Boolean).map(Number);
   const y = (prompt(t('Новый год'), all.length ? Math.max(...all) + 1 : new Date().getFullYear()) || '').trim();
